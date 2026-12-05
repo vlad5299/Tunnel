@@ -1,0 +1,109 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/MazeSetup.gd" id="1_setup"]
+[ext_resource type="PackedScene" path="res://assets/models/snow_tunnel_maze_ps1.glb" id="2_maze"]
+[ext_resource type="Script" path="res://scripts/PlayerCrawl.gd" id="3_player"]
+[ext_resource type="Shader" path="res://shaders/vhs_overlay.gdshader" id="4_vhs"]
+[ext_resource type="AudioStream" path="res://assets/audio/04_player_crawl_snow_cardboard.wav" id="5_crawl"]
+[ext_resource type="AudioStream" path="res://assets/audio/06_camera_crackle.wav" id="6_crackle"]
+[ext_resource type="AudioStream" path="res://assets/audio/05_tunnel_ambience_wind.wav" id="7_amb"]
+
+[sub_resource type="Environment" id="Environment_dark"]
+background_mode = 1
+background_color = Color(0.01, 0.01, 0.015, 1)
+ambient_light_source = 1
+ambient_light_energy = 0.03
+fog_enabled = true
+fog_light_color = Color(0.015, 0.018, 0.025, 1)
+fog_density = 0.24
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_crawl"]
+radius = 0.20
+height = 0.44
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vhs"]
+shader = ExtResource("4_vhs")
+shader_parameter/static_amount = 0.04
+shader_parameter/time_sec = 0.0
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_setup")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_dark")
+
+[node name="Tunnel" parent="." instance=ExtResource("2_maze")]
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0)
+script = ExtResource("3_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+shape = SubResource("CapsuleShape3D_crawl")
+
+[node name="Head" type="Node3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Player/Head"]
+fov = 74.0
+near = 0.05
+far = 14.0
+
+[node name="Flashlight" type="SpotLight3D" parent="Player/Head"]
+light_color = Color(0.92, 0.89, 0.78, 1)
+light_energy = 2.4
+spot_range = 8.5
+spot_angle = 33.0
+spot_attenuation = 1.65
+
+[node name="CrawlAudio" type="AudioStreamPlayer" parent="Player"]
+stream = ExtResource("5_crawl")
+volume_db = -2.0
+
+[node name="CrackleAudio" type="AudioStreamPlayer" parent="Player"]
+stream = ExtResource("6_crackle")
+volume_db = -8.0
+
+[node name="AmbienceAudio" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7_amb")
+volume_db = -4.0
+autoplay = true
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="VHSOverlay" type="ColorRect" parent="HUD"]
+material = SubResource("ShaderMaterial_vhs")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="RecLabel" type="Label" parent="HUD"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 120.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(0.95, 0.15, 0.15, 1)
+text = "● REC"
+
+[node name="LightButton" type="Button" parent="HUD"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -140.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = 52.0
+text = "ФОНАРИК: ВКЛ"
+
+[node name="HideButton" type="Button" parent="HUD"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -95.0
+offset_top = -95.0
+offset_right = 95.0
+offset_bottom = -42.0
+text = "ЗАЛЕЗТЬ В ПРОЁМ"
